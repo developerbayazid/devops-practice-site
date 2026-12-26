@@ -1,0 +1,85 @@
+/* Colour tokens: palette first, then what each colour is for. The type, shape
+   and motion scales are in globals.css under @theme. */
+:root {
+  /* roles */
+  --bg: #f7f7fc;
+  --surface: #ffffff;
+  --surface-2: #eeeefa;
+  --text: #100f2a;
+  --muted: #555474;
+  --line: #e3e2f2;
+  --line-strong: #c6c4e4;
+  --accent: #5b3df5;
+  --accent-soft: #ebe7ff;
+  --accent-2: #087f6c;
+  --on-accent: #ffffff;
+  --btn-bg: #5b3df5;
+  --btn-text: #ffffff;
+  --btn-hover: #4a2fd6;
+  --terminal: #0d0c24;
+  --terminal-text: #e9e8ff;
+
+  /* one hue per topic area */
+  --hue-linux: #b45309;
+  --hue-aws: #5b3df5;
+  --hue-containers: #0369a1;
+  --hue-cicd: #a21caf;
+  --hue-iac: #087f6c;
+  --hue-observability: #be185d;
+  --hue-security: #c2410c;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #08081a;
+  --surface: #12112b;
+  --surface-2: #1a1939;
+  --text: #eeedff;
+  --muted: #a6a4cc;
+  --line: #24224a;
+  --line-strong: #3a376d;
+  --accent: #a794ff;
+  --accent-soft: #241d5c;
+  --accent-2: #4eeac0;
+  --on-accent: #08081a;
+  --btn-bg: #a794ff;
+  --btn-text: #08081a;
+  --btn-hover: #bfb0ff;
+  --terminal: #05050f;
+  --hue-linux: #fbbf24;
+  --hue-aws: #a794ff;
+  --hue-containers: #56ccff;
+  --hue-cicd: #e58bff;
+  --hue-iac: #4eeac0;
+  --hue-observability: #ff82b2;
+  --hue-security: #ff9466;
+  color-scheme: dark;
+}
+
+/* The midnight field (hero, journey diagram, pipeline, footer). It re-points the
+   roles, so everything inside, including the 3D scene, follows. */
+.field {
+  --bg: #0b0a22;
+  --surface: #17153a;
+  --surface-2: #131233;
+  --text: #f2f1ff;
+  --muted: #b1afd6;
+  --line: #27254f;
+  --line-strong: #46428a;
+  --accent: #47dcff;
+  --accent-soft: #143454;
+  --accent-2: #5cf2b5;
+  --on-accent: #08112a;
+  --btn-bg: #6c4dff;
+  --btn-text: #ffffff;
+  --btn-hover: #7f64ff;
+
+  /* 3D model colours */
+  --model: #c9c6ff;
+  --model-dark: #2a2766;
+  --brand: #8b6dff;
+}
+
+[data-theme="dark"] .field {
+  --bg: #0b0a22;
+}

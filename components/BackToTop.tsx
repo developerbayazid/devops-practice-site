@@ -20,7 +20,9 @@ export default function BackToTop() {
   return (
     <button
       type="button"
-      className={`to-top${show ? " show" : ""}`}
+      className={`fixed right-4 bottom-4 z-15 grid size-11.5 place-items-center rounded-full bg-ink text-bg transition-[opacity,translate] ${
+        show ? "opacity-100" : "pointer-events-none translate-y-3 opacity-0"
+      }`}
       onClick={toTop}
       aria-label="Back to top"
       title="Back to top"

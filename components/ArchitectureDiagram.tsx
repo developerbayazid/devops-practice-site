@@ -5,6 +5,8 @@ import gsap from "gsap";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { useRef } from "react";
 
+import type { NodeId } from "@/lib/scene-layout";
+
 gsap.registerPlugin(useGSAP, MotionPathPlugin);
 
 // A hand-drawn cloud architecture: you → internet/DNS → load balancer in a
@@ -12,17 +14,6 @@ gsap.registerPlugin(useGSAP, MotionPathPlugin);
 // S3 for static files. In the hero, requests travel through it on a loop:
 // the load balancer sends them to server A, then B, and some go to S3.
 // In the "how a request travels" section, `lit` highlights one part at a time.
-
-export type NodeId =
-  | "user"
-  | "dns"
-  | "lb"
-  | "ec2a"
-  | "ec2b"
-  | "nginx"
-  | "app"
-  | "s3"
-  | "vpc";
 
 type Props = {
   animate?: boolean;

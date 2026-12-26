@@ -4,6 +4,11 @@ import type { NextConfig } from "next";
 // port 3000. On EC2, PM2 keeps it running and Nginx sits in front.
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  turbopack: {
+    rules: {
+      "*.css": { loaders: ["@tailwindcss/turbopack"] },
+    },
+  },
 };
 
 export default nextConfig;

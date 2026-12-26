@@ -21,7 +21,7 @@ export default function BuildAge({ builtAtIso }: { builtAtIso: string }) {
     return () => window.clearInterval(id);
   }, []);
 
-  if (now === null) return <span className="value">…</span>;
+  if (now === null) return <span>…</span>;
 
   const time = new Date(now).toLocaleTimeString([], {
     hour: "2-digit",
@@ -30,9 +30,9 @@ export default function BuildAge({ builtAtIso }: { builtAtIso: string }) {
   });
 
   return (
-    <span className="value">
+    <span>
       {time}
-      <span className="sub"> · built {ago(now - Date.parse(builtAtIso))}</span>
+      <span className="font-sans text-small font-normal text-muted"> · built {ago(now - Date.parse(builtAtIso))}</span>
     </span>
   );
 }

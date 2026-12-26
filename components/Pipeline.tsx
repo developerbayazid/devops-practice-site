@@ -5,6 +5,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState } from "react";
 
+import { btn, copyButton } from "@/lib/ui";
+
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const stages = [
@@ -103,14 +105,14 @@ export default function Pipeline() {
   const done = reached === stages.length - 1 && !running;
 
   return (
-    <div className="pipeline" ref={root}>
-      <div className="pipeline-head">
-        <span className={`pipeline-state${done ? " ok" : ""}`}>
+    <div ref={root}>
+      <div className="mb-6 flex items-center justify-between">
+        <span className={`font-semibold ${done ? "text-accent-2" : "text-muted"}`}>
           {running ? "Running…" : done ? "Deployed" : "Idle"}
         </span>
         <button
           type="button"
-          className="btn primary small"
+          className={btn.primarySmall}
           onClick={run}
           disabled={running}
         >
@@ -118,26 +120,32 @@ export default function Pipeline() {
         </button>
       </div>
 
-      <div className="pipeline-track" aria-hidden="true">
+      <div className="mb-4 h-1 overflow-hidden rounded bg-line" aria-hidden="true">
         <span
+          className="block h-full origin-left bg-accent transition-transform duration-500"
           style={{
             transform: `scaleX(${Math.max(0, reached) / (stages.length - 1)})`,
           }}
         />
       </div>
 
-      <ol className="stages">
+      <ol className="grid gap-3 sm:grid-cols-3 md:grid-cols-5">
         {stages.map((s, i) => (
           <li key={s.name}>
             <button
               type="button"
-              className={`stage${i <= reached ? " reached" : ""}${
-                i === current ? " current" : ""
+              className={`flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left font-semibold transition-colors ${
+                i === current ? "border-accent bg-surface" : "border-transparent bg-surface-2"
               }`}
               aria-pressed={i === current}
               onClick={() => setCurrent(i)}
             >
-              <span className="stage-dot" aria-hidden="true">
+              <span
+                className={`grid size-7 flex-none place-items-center rounded-full border text-small ${
+                  i <= reached ? "border-accent bg-accent text-on-accent" : "border-line-strong"
+                }`}
+                aria-hidden="true"
+              >
                 {i <= reached ? "✓" : i + 1}
               </span>
               {s.name}
@@ -146,11 +154,11 @@ export default function Pipeline() {
         ))}
       </ol>
 
-      <div className="stage-detail" aria-live="polite">
-        <p>{stage.text}</p>
-        <div className="command">
-          <code>{stage.command}</code>
-          <button type="button" className="copy" onClick={copy}>
+      <div className="mt-6" aria-live="polite">
+        <p className="mb-3 text-muted">{stage.text}</p>
+        <div className="flex items-center justify-between gap-3 rounded-2xl bg-terminal py-3.5 pr-4 pl-5 font-mono text-small text-terminal-text">
+          <code className="min-w-0 overflow-x-auto whitespace-nowrap">{stage.command}</code>
+          <button type="button" className={copyButton} onClick={copy}>
             {copied ? "Copied" : "Copy"}
           </button>
         </div>

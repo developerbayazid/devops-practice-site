@@ -1,16 +1,19 @@
 import BuildAge from "@/components/BuildAge";
 import DeployWays from "@/components/DeployWays";
-import ArchitectureDiagram from "@/components/ArchitectureDiagram";
+import Architecture3D from "@/components/Architecture3D";
 import BackToTop from "@/components/BackToTop";
 import Journey from "@/components/Journey";
 import Logo from "@/components/Logo";
 import Motion from "@/components/Motion";
+import NavLinks from "@/components/NavLinks";
 import Pipeline from "@/components/Pipeline";
 import Roadmap from "@/components/Roadmap";
 import ThemeToggle from "@/components/ThemeToggle";
-import Ticker from "@/components/Ticker";
 import Topics from "@/components/Topics";
-import { groups, topics } from "@/lib/topics";
+import { btn } from "@/lib/ui";
+
+const footerLink =
+  "font-semibold text-ink underline-offset-4 hover:text-accent hover:underline";
 
 // These values are read at build time and baked into the static HTML.
 // Change NEXT_PUBLIC_APP_VERSION before a build to see a new deploy go live.
@@ -18,13 +21,6 @@ const version = process.env.NEXT_PUBLIC_APP_VERSION || "v1";
 const target = process.env.NEXT_PUBLIC_DEPLOY_TARGET || "not set";
 const builtAtIso = new Date().toISOString();
 const builtAt = builtAtIso.replace("T", " ").slice(0, 16) + " UTC";
-
-const stats = [
-  { to: topics.length, label: "Topics" },
-  { to: groups.length - 1, label: "Areas" },
-  { to: 4, label: "Ways to deploy" },
-  { to: 0, label: "Backends" },
-];
 
 const steps = [
   { title: "Clone", text: "Pull the repo onto the server." },
@@ -77,163 +73,191 @@ const faqs = [
   },
 ];
 
+function SectionHead({
+  title,
+  lead,
+  className = "md:grid-cols-[1.2fr_1fr]",
+}: {
+  title: string;
+  lead?: string;
+  className?: string;
+}) {
+  return (
+    <div className={`mb-10 grid items-end gap-x-10 gap-y-4 ${className}`}>
+      <h2>{title}</h2>
+      {lead && <p className="max-w-[30em] text-lead text-muted">{lead}</p>}
+    </div>
+  );
+}
+
 export default function Home() {
   return (
     <>
       <Motion />
-      <a className="skip" href="#topics">
+      <a
+        className="absolute -top-16 left-4 z-40 rounded-lg bg-btn px-3.5 py-2 text-btn-text focus:top-3"
+        href="#topics"
+      >
         Skip to topics
       </a>
-      <header className="nav">
-        <div className="wrap nav-inner">
+      {/* A floating glass bar: always dark, so it reads over any section. */}
+      <header className="sticky top-0 z-30 h-20 px-3 pt-3 sm:px-gutter">
+        <div className="field relative mx-auto flex h-15 max-w-[1180px] items-center gap-2 rounded-full border border-white/10 bg-[rgb(17_15_48/0.8)]! pr-2.5 pl-5 shadow-lift backdrop-blur-xl">
           <Logo />
-          <nav className="links" aria-label="Sections">
-            <a href="#journey">How it works</a>
-            <a href="#pipeline">Pipeline</a>
-            <a href="#topics">Topics</a>
-            <a href="#learn">Learn</a>
-            <a href="#deploy">Deploy</a>
-            <a href="#faq">FAQ</a>
-          </nav>
+          <a
+            className="mr-1 flex items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 text-small font-semibold whitespace-nowrap text-muted transition-colors hover:text-ink max-sm:hidden"
+            href="#build"
+            title="The version this server is serving"
+          >
+            <span className="relative flex size-2" aria-hidden="true">
+              <span className="absolute inset-0 animate-ping rounded-full bg-accent-2 opacity-75" />
+              <span className="relative size-2 rounded-full bg-accent-2" />
+            </span>
+            {version} live
+          </a>
+          <NavLinks />
           <ThemeToggle />
+          <div
+            className="scroll-progress pointer-events-none absolute inset-x-7 -bottom-px h-0.5 origin-left [transform:scaleX(0)] rounded-full bg-linear-to-r from-violet to-cyan"
+            aria-hidden="true"
+          />
         </div>
       </header>
 
       <main id="top">
-        <section className="hero">
-          <div className="wrap hero-grid">
-            <div className="hero-copy">
-              <p className="eyebrow reveal">
-                <span className="eyebrow-dot" aria-hidden="true" />
-                DevOps Practice Site v2
-              </p>
-              <h1 className="reveal d1">
-                One small site.
-                <br />
-                <span className="h1-second">Deployed again and again.</span>
+        <section className="field glow -mt-20 pt-[calc(5rem+clamp(2rem,4vw,3.5rem))] pb-10">
+          <div className="wrap">
+            <div className="grid items-end gap-5 md:grid-cols-[1.4fr_1fr] md:gap-10">
+              <h1>
+                <span className="-mb-[0.18em] block overflow-hidden pb-[0.18em]">
+                  <span className="block animate-line-up">One small site.</span>
+                </span>
+                <span className="-mb-[0.18em] block overflow-hidden pb-[0.18em]">
+                  <span className="block animate-line-up bg-linear-to-r from-[#a18bff] to-cyan bg-clip-text pb-[0.1em] text-transparent [animation-delay:0.12s]">
+                    Deployed again and again.
+                  </span>
+                </span>
               </h1>
-              <p className="lead reveal d2">
-                This page is what you deploy while you learn DevOps. Put it on
-                EC2 behind Nginx, run it with PM2 or in Docker, add a load
-                balancer. Then change the version and ship it again.
-              </p>
-              <div className="actions reveal d3">
-                <a className="btn primary magnetic" href="#journey">
-                  See how a request travels
-                </a>
-                <a className="btn ghost magnetic" href="#topics">
-                  Browse the topics
-                </a>
+              <div>
+                <p className="mb-6 max-w-[34em] text-lead text-muted">
+                  This page is what you deploy while you learn DevOps. Put it on
+                  EC2 behind Nginx, run it with PM2 or in Docker, add a load
+                  balancer. Then change the version and ship it again.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <a className={`magnetic max-sm:w-full ${btn.primary}`} href="#journey">
+                    See how a request travels
+                  </a>
+                  <a className={`magnetic max-sm:w-full ${btn.ghost}`} href="#topics">
+                    Browse the topics
+                  </a>
+                </div>
               </div>
-              <dl className="stats reveal d3">
-                {stats.map((s) => (
-                  <div key={s.label}>
-                    <dt>{s.label}</dt>
-                    <dd className="count" data-to={s.to}>
-                      {s.to}
+            </div>
+            <div className="hero-art mt-2">
+              <Architecture3D id="hero" interactive />
+              <p className="mt-2 flex items-center justify-end gap-2 text-small text-muted">
+                <span className="size-2.5 rounded-full bg-accent" aria-hidden="true" />
+                request
+                <span className="ml-4 size-2.5 rounded-full bg-accent-2" aria-hidden="true" />
+                response
+              </p>
+            </div>
+            {/* What this server is serving right now. */}
+            <div className="mt-6" id="build">
+              <dl className="grid grid-cols-2 gap-px border-y border-line-strong bg-line-strong md:grid-cols-[1fr_1.6fr_1fr_2.2fr]">
+                {[
+                  ["Version", version],
+                  ["Built at", builtAt],
+                  ["Target", target],
+                  ["Your time", <BuildAge key="age" builtAtIso={builtAtIso} />],
+                ].map(([label, value]) => (
+                  <div key={String(label)} className="min-w-0 bg-bg p-4">
+                    <dt className="text-small text-muted">{label}</dt>
+                    <dd className="font-display text-lead font-[650] break-words tabular-nums">
+                      {value}
                     </dd>
                   </div>
                 ))}
               </dl>
-            </div>
-            <div className="hero-art reveal d2">
-              <ArchitectureDiagram id="hero" animate />
-              <p className="art-caption">
-                <span className="legend req" aria-hidden="true" /> request
-                <span className="legend res" aria-hidden="true" /> response
+              <p className="mt-3 text-small text-muted">
+                If the version and build time changed, your latest deploy is
+                live.
               </p>
             </div>
           </div>
         </section>
 
-        <Ticker />
-
-        <section id="purpose" className="section wrap">
-          <div className="section-head gsap-in">
-            <p className="kicker">01 · Why this site exists</p>
-            <h2>A real website to deploy to the cloud, for practice.</h2>
-            <p className="section-lead">
-              It was built for one purpose: to be deployed again and again on
-              cloud servers while learning DevOps. No backend, no database, so
-              every practice run is about the deployment itself.
-            </p>
-            <span className="rule" aria-hidden="true" />
-          </div>
-          <ol className="steps">
+        <section id="purpose" className="wrap pt-section">
+          <SectionHead
+            title="A real website to deploy to the cloud, for practice."
+            lead="It was built for one purpose: to be deployed again and again on cloud servers while learning DevOps. No backend, no database, so every practice run is about the deployment itself."
+          />
+          {/* A real sequence, so it is numbered and joined by a line. */}
+          <ol className="grid gap-6 sm:grid-cols-2 md:grid-cols-4">
             {steps.map((s, i) => (
-              <li className="step gsap-in" key={s.title}>
-                <span className="step-num">{i + 1}</span>
+              <li className="step border-t-3 border-line-strong pt-4 first:border-accent" key={s.title}>
+                <span className="mb-3 block font-display text-h2 leading-none font-[750] text-accent">
+                  {i + 1}
+                </span>
                 <h3>{s.title}</h3>
-                <p>{s.text}</p>
+                <p className="mt-1.5 text-muted">{s.text}</p>
               </li>
             ))}
           </ol>
         </section>
 
-        <section id="journey" className="section wrap">
-          <div className="section-head gsap-in">
-            <p className="kicker">02 · How a request travels</p>
-            <h2>From your browser to EC2 and back.</h2>
-            <p className="section-lead">
-              Scroll, or pick a step, to follow one request through the cloud
-              setup you will practise.
-            </p>
-            <span className="rule" aria-hidden="true" />
-          </div>
+        <section id="journey" className="wrap pt-section">
+          <SectionHead
+            title="From your browser to EC2 and back."
+            lead="Scroll, or pick a step, to follow one request through the cloud setup you will practise."
+          />
           <Journey />
         </section>
 
-        <section id="pipeline" className="section wrap">
-          <div className="section-head gsap-in">
-            <p className="kicker">03 · Deploy pipeline</p>
-            <h2>A deploy pipeline, one stage at a time.</h2>
-            <p className="section-lead">
-              It runs once as it comes into view. Run it again, or click a stage to see its command.
-            </p>
-            <span className="rule" aria-hidden="true" />
-          </div>
-          <div className="gsap-in">
+        <section id="pipeline" className="field mt-section py-section">
+          <div className="wrap">
+            <SectionHead
+              title="A deploy pipeline, one stage at a time."
+              lead="It runs once as it comes into view. Run it again, or click a stage to see its command."
+            />
             <Pipeline />
           </div>
         </section>
 
-        <section id="topics" className="section wrap">
-          <div className="section-head gsap-in">
-            <p className="kicker">04 · Practice topics</p>
-            <h2>The DevOps ground this site covers.</h2>
-            <p className="section-lead">
-              Filter by area, then open a card for a practice idea.
-            </p>
-            <span className="rule" aria-hidden="true" />
-          </div>
+        <section id="topics" className="wrap pt-section">
+          <SectionHead
+            title="The DevOps ground this site covers."
+            lead="Filter by area, then open a card for a practice idea."
+          />
           <Topics />
         </section>
 
-        <section id="learn" className="section wrap">
-          <div className="section-head gsap-in">
-            <p className="kicker">05 · Learn and practice</p>
-            <h2>Guides to practise with.</h2>
-            <p className="section-lead">
-              Free resources for anyone who wants to practise DevOps and AWS
-              alongside this site.
-            </p>
-            <span className="rule" aria-hidden="true" />
-          </div>
-          <div className="learn">
+        <section id="learn" className="wrap pt-section">
+          <SectionHead
+            title="Guides to practise with."
+            lead="Free resources for anyone who wants to practise DevOps and AWS alongside this site."
+          />
+          <div className="grid gap-4 sm:grid-cols-2">
             {resources.map((r) => (
               <a
                 key={r.href}
-                className="learn-card gsap-in"
+                className="learn-card group flex flex-col gap-3 rounded-field bg-linear-to-br from-violet to-[#3a1fc4] p-[clamp(1.5rem,4vw,3rem)] text-white transition-shadow even:from-cyan even:to-[#5cf2b5] even:text-[#08112a] hover:shadow-lift"
                 href={r.href}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span className="learn-kind">{r.kind}</span>
-                <span className="learn-title">{r.title}</span>
-                <span className="learn-text">{r.text}</span>
-                <span className="learn-url">
+                <span className="text-small font-semibold">{r.kind}</span>
+                <span className="font-display text-h2 leading-[1.05] font-bold tracking-[-0.03em]">
+                  {r.title}
+                </span>
+                <span className="max-w-[26em] text-lead">{r.text}</span>
+                <span className="mt-auto pt-6 font-semibold break-all underline underline-offset-4">
                   {r.label}
-                  <span className="learn-arrow" aria-hidden="true">
+                  <span
+                    className="ml-1.5 inline-block transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
+                    aria-hidden="true"
+                  >
                     ↗
                   </span>
                 </span>
@@ -242,103 +266,50 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="roadmap" className="section wrap">
-          <div className="section-head gsap-in">
-            <p className="kicker">06 · Learning roadmap</p>
-            <h2>A path from first server to running it well.</h2>
-            <span className="rule" aria-hidden="true" />
-          </div>
+        <section id="roadmap" className="wrap pt-section">
+          <SectionHead title="A path from first server to running it well." />
           <Roadmap />
         </section>
 
-        <section id="deploy" className="section wrap">
-          <div className="section-head gsap-in">
-            <p className="kicker">07 · How this site gets deployed</p>
-            <h2>Four ways to put it online.</h2>
-            <span className="rule" aria-hidden="true" />
-          </div>
+        <section id="deploy" className="wrap pt-section">
+          <SectionHead title="Four ways to put it online." />
           <DeployWays />
         </section>
 
-        <section id="faq" className="section wrap">
-          <div className="section-head gsap-in">
-            <p className="kicker">08 · FAQ</p>
-            <h2>Questions you might have.</h2>
-            <span className="rule" aria-hidden="true" />
+        <section id="faq" className="wrap grid items-start gap-x-10 pt-section md:grid-cols-[0.7fr_1.3fr]">
+          <div className="md:sticky md:top-24">
+            <SectionHead title="Questions you might have." className="" />
           </div>
-          <div className="faq">
+          <div className="border-t-2 border-ink">
             {faqs.map((f) => (
-              <details className="faq-item gsap-in" key={f.q}>
-                <summary>
+              <details className="faq-item group border-b border-line-strong" key={f.q}>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-6 text-lead font-semibold hover:text-accent [&::-webkit-details-marker]:hidden">
                   {f.q}
-                  <span className="faq-icon" aria-hidden="true" />
+                  <span
+                    className="relative size-4 flex-none before:absolute before:inset-x-0 before:top-[7px] before:h-0.5 before:bg-current after:absolute after:inset-x-0 after:top-[7px] after:h-0.5 after:rotate-90 after:bg-current after:transition-transform group-open:after:rotate-0"
+                    aria-hidden="true"
+                  />
                 </summary>
-                <div className="faq-answer">
-                  <p>{f.a}</p>
-                </div>
+                <p className="max-w-[40em] pb-6 text-muted">{f.a}</p>
               </details>
             ))}
           </div>
         </section>
-
-        <section id="build" className="section wrap">
-          <div className="section-head gsap-in">
-            <p className="kicker">09 · Deploy info</p>
-            <h2>Is your new deploy the one being served?</h2>
-            <span className="rule" aria-hidden="true" />
-          </div>
-          <div className="info gsap-in">
-            <div>
-              <span className="label">Version</span>
-              <span className="value">{version}</span>
-            </div>
-            <div>
-              <span className="label">Built at</span>
-              <span className="value">{builtAt}</span>
-            </div>
-            <div>
-              <span className="label">Target</span>
-              <span className="value">{target}</span>
-            </div>
-            <div>
-              <span className="label">Your time</span>
-              <BuildAge builtAtIso={builtAtIso} />
-            </div>
-          </div>
-          <p className="hint">
-            If the version and build time changed, your latest deploy is live.
-          </p>
-        </section>
       </main>
 
-      <footer className="footer">
-        <div className="wrap footer-inner">
+      <footer className="field mt-section">
+        <div className="wrap flex flex-wrap justify-between gap-4 py-10 text-muted">
           <span>
             Built by{" "}
-            <a
-              className="footer-link"
-              href="https://bayazid.xyz"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a className={footerLink} href="https://bayazid.xyz" target="_blank" rel="noopener noreferrer">
               Bayazid Hasan
             </a>
           </span>
-          <span className="footer-links">
-            <a
-              className="footer-link"
-              href="https://developerbayazid.github.io/devops-aws/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+          <span className="flex flex-wrap gap-6">
+            <a className={footerLink} href="https://developerbayazid.github.io/devops-aws/" target="_blank" rel="noopener noreferrer">
               Docs
             </a>
-            <a
-              className="footer-link"
-              href="https://devops-aws-handbooks.vercel.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a className={footerLink} href="https://devops-aws-handbooks.vercel.app/" target="_blank" rel="noopener noreferrer">
               Interactive Handbook
             </a>
           </span>
