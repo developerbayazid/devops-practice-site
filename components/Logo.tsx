@@ -17,8 +17,8 @@ export default function Logo() {
   }
 
   return (
-    <Link className="logo" href="/" onClick={onClick} aria-label="DevOps Practice, home">
-      <span className="logo-mark" aria-hidden="true" />
+    <Link className="group mr-auto inline-flex items-center gap-3 font-display text-[1.05rem] font-bold whitespace-nowrap" href="/" onClick={onClick} aria-label="DevOps Practice, home">
+      <span className="size-4.5 rounded-md bg-violet shadow-[6px_6px_0_-2px_var(--color-cyan)] transition-transform duration-500 group-hover:rotate-90" aria-hidden="true" />
       DevOps Practice
     </Link>
   );

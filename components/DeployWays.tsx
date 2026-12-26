@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { copyButton, tab, tabRow } from "@/lib/ui";
+
 const ways = [
   {
     id: "pm2",
@@ -27,7 +29,7 @@ const ways = [
   {
     id: "docker",
     name: "Docker",
-    text: "Build an image from the Dockerfile in this repo and run it anywhere.",
+    text: "Write a Dockerfile for this site, build the image and run it anywhere.",
     commands: [
       "docker build -t devops-practice-site --build-arg NEXT_PUBLIC_APP_VERSION=v2 .",
       "docker run -d --name practice -p 80:3000 devops-practice-site",
@@ -62,15 +64,15 @@ export default function DeployWays() {
   }
 
   return (
-    <div className="deploy-ways gsap-in">
-      <div className="tabs" role="tablist" aria-label="Ways to deploy">
+    <div>
+      <div className={tabRow} role="tablist" aria-label="Ways to deploy">
         {ways.map((w) => (
           <button
             key={w.id}
             type="button"
             role="tab"
             id={`tab-${w.id}`}
-            className="tab"
+            className={tab}
             aria-selected={w.id === active}
             aria-controls="deploy-panel"
             tabIndex={w.id === active ? 0 : -1}
@@ -93,25 +95,25 @@ export default function DeployWays() {
         ))}
       </div>
       <div
-        className="deploy-panel"
+        className="animate-fade-in"
         id="deploy-panel"
         role="tabpanel"
         aria-labelledby={`tab-${way.id}`}
         key={way.id}
       >
-        <p>{way.text}</p>
-        <div className="terminal">
-          <div className="terminal-bar">
-            <span aria-hidden="true" />
-            <span aria-hidden="true" />
-            <span aria-hidden="true" />
-            <button type="button" className="copy" onClick={copy}>
+        <p className="mb-4 max-w-[40em] text-muted">{way.text}</p>
+        <div className="overflow-hidden rounded-2xl bg-terminal text-terminal-text shadow-lift">
+          <div className="flex items-center gap-2 border-b border-white/10 px-3.5 py-2.5">
+            <span className="size-3 rounded-full bg-[#ff6b6b]" aria-hidden="true" />
+            <span className="size-3 rounded-full bg-[#ffc24b]" aria-hidden="true" />
+            <span className="size-3 rounded-full bg-[#4be3c1]" aria-hidden="true" />
+            <button type="button" className={`ml-auto ${copyButton}`} onClick={copy}>
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
-          <pre>
+          <pre className="overflow-x-auto px-5 pt-4 pb-6 font-mono text-small leading-loose">
             {way.commands.map((c) => (
-              <code key={c} className={c.startsWith("#") ? "comment" : undefined}>
+              <code key={c} className={c.startsWith("#") ? "text-[#9298c4]" : undefined}>
                 {c.startsWith("#") ? c : `$ ${c}`}
                 {"\n"}
               </code>

@@ -13,35 +13,11 @@ export default function Motion() {
     const mm = gsap.matchMedia();
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      // Sections and cards fade up as they come into view, in small groups.
-      gsap.set(".gsap-in", { autoAlpha: 0, y: 20 });
-      ScrollTrigger.batch(".gsap-in", {
-        start: "top 88%",
-        once: true,
-        onEnter: (batch) =>
-          gsap.to(batch, {
-            autoAlpha: 1,
-            y: 0,
-            duration: 1,
-            ease: "expo.out",
-            stagger: 0.07,
-            overwrite: true,
-          }),
-      });
-
-      // Numbers in the hero count up.
-      gsap.utils.toArray<HTMLElement>(".count").forEach((el) => {
-        const to = Number(el.dataset.to ?? 0);
-        const obj = { v: 0 };
-        gsap.to(obj, {
-          v: to,
-          duration: 1.4,
-          delay: 0.4,
-          ease: "power2.out",
-          onUpdate: () => {
-            el.textContent = String(Math.round(obj.v));
-          },
-        });
+      // A bar under the nav shows how far down the page you are.
+      gsap.to(".scroll-progress", {
+        scaleX: 1,
+        ease: "none",
+        scrollTrigger: { start: 0, end: "max", scrub: 0.3 },
       });
 
       // The roadmap line fills as you scroll through it.
@@ -59,21 +35,45 @@ export default function Motion() {
           },
         },
       );
-
-      // A thin rule under each section heading draws itself in.
-      gsap.utils.toArray<HTMLElement>(".rule").forEach((el) => {
-        gsap.fromTo(
-          el,
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            duration: 1.1,
-            ease: "power3.inOut",
-            scrollTrigger: { trigger: el, start: "top 90%", once: true },
-          },
-        );
-      });
     });
+
+    // Cards tilt toward the cursor. One delegated listener, so cards that
+    // appear later (the topic filter re-renders them) tilt too.
+    mm.add(
+      "(prefers-reduced-motion: no-preference) and (pointer: fine)",
+      () => {
+        const cards = ".topic-card, .step, .learn-card";
+        let current: HTMLElement | null = null;
+        const flatten = () => {
+          if (current) {
+            gsap.to(current, { rotationX: 0, rotationY: 0, duration: 0.5, ease: "power3", overwrite: "auto" });
+          }
+          current = null;
+        };
+        const move = (e: PointerEvent) => {
+          const card = (e.target as Element).closest<HTMLElement>(cards);
+          if (card !== current) flatten();
+          if (!card) return;
+          current = card;
+          const r = card.getBoundingClientRect();
+          gsap.to(card, {
+            rotationY: ((e.clientX - r.left) / r.width - 0.5) * 10,
+            rotationX: (0.5 - (e.clientY - r.top) / r.height) * 10,
+            transformPerspective: 700,
+            duration: 0.3,
+            ease: "power2",
+            overwrite: "auto",
+          });
+        };
+        document.addEventListener("pointermove", move);
+        document.documentElement.addEventListener("pointerleave", flatten);
+        return () => {
+          document.removeEventListener("pointermove", move);
+          document.documentElement.removeEventListener("pointerleave", flatten);
+          flatten();
+        };
+      },
+    );
 
     // Buttons lean a little toward the cursor.
     mm.add(

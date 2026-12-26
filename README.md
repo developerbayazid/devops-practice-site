@@ -1,6 +1,6 @@
 # DevOps Practice Site
 
-A landing page built with Next.js and GSAP. It has no database, no API and
+A landing page built with Next.js, Tailwind CSS, GSAP and Three.js. It has no database, no API and
 no tracking. It exists to be deployed again and again while practising
 DevOps and AWS (EC2, Nginx, PM2, VPC, CI/CD, Docker and more).
 
@@ -268,9 +268,12 @@ under Project Settings → Environment Variables. Every push to `main` deploys.
 app/
   layout.tsx       page shell, metadata, theme script
   page.tsx         the landing page and its sections
-  globals.css      all styles, light and dark theme
+  tokens.css       colour tokens, light and dark
+  globals.css      Tailwind, type and shape tokens, diagram styles
 components/        interactive parts (topic filter, pipeline, roadmap,
-                   deploy tabs, theme toggle, GSAP motion, architecture diagram)
+                   deploy tabs, theme toggle, GSAP motion, 3D architecture diagram)
 lib/topics.ts      the topic list, easy to edit
+lib/scene-layout.ts  positions and routes in the 3D diagram
+tests/             run with `node --test tests/*.test.mjs`
 next.config.ts     Next.js settings
 ```

@@ -32,7 +32,7 @@ export const topics: Topic[] = [
   { name: "RDS", group: "AWS", text: "Managed databases like PostgreSQL.", idea: "Create a small PostgreSQL instance in a private subnet and connect from EC2." },
   { name: "Lambda", group: "AWS", text: "Run code without managing servers.", idea: "Write a function that checks this site every five minutes and logs the status." },
   { name: "ECS & EKS", group: "AWS", text: "Run containers on AWS.", idea: "Run this site's Docker image as an ECS service on Fargate." },
-  { name: "Docker", group: "Containers", text: "Images, containers and registries.", idea: "Build the image from this repo's Dockerfile and run it on port 80." },
+  { name: "Docker", group: "Containers", text: "Images, containers and registries.", idea: "Write a Dockerfile for this site, build the image and run it on port 80." },
   { name: "Docker Compose", group: "Containers", text: "Run several containers together.", idea: "Run the site next to a reverse proxy container with one compose file." },
   { name: "Kubernetes", group: "Containers", text: "Pods, deployments and services at scale.", idea: "Run the image as a Deployment with two replicas behind a Service." },
   { name: "Helm", group: "Containers", text: "Package Kubernetes apps as charts.", idea: "Turn the Deployment and Service into a chart with the version as a value." },

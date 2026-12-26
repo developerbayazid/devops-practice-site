@@ -4,7 +4,8 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef, useState } from "react";
-import ArchitectureDiagram, { type NodeId } from "./ArchitectureDiagram";
+import type { NodeId } from "@/lib/scene-layout";
+import Architecture3D from "./Architecture3D";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -54,27 +55,27 @@ export default function Journey() {
   );
 
   return (
-    <div className="journey" ref={root}>
-      <ol className="journey-steps">
+    <div className="journey flex flex-col gap-4 bg-bg md:grid md:grid-cols-[0.8fr_1.2fr] md:items-start md:gap-10" ref={root}>
+      <ol className="grid gap-1">
         {steps.map((s, i) => (
           <li key={s.title}>
             <button
               type="button"
-              className={`journey-step${i === step ? " active" : ""}${i < step ? " past" : ""}`}
+              className={`journey-step flex w-full scroll-mt-[55vw] gap-4 rounded-2xl px-4 py-3 text-left transition-colors ${i === step ? "active bg-surface shadow-lift" : "hover:bg-surface-2"}`}
               aria-pressed={i === step}
               onClick={() => setStep(i)}
             >
-              <span className="journey-num">{String(i + 1).padStart(2, "0")}</span>
-              <span className="journey-body">
-                <span className="journey-title">{s.title}</span>
-                <span className="journey-text">{s.text}</span>
+              <span className={`font-display font-bold ${i === step ? "text-accent" : i < step ? "text-accent-2" : "text-muted"}`}>{String(i + 1).padStart(2, "0")}</span>
+              <span className="flex flex-col">
+                <span className="journey-title font-[650]">{s.title}</span>
+                <span className={`overflow-hidden text-muted transition-[max-height,opacity] duration-500 ${i === step ? "max-h-36 opacity-100" : "max-h-0 opacity-0"}`}>{s.text}</span>
               </span>
             </button>
           </li>
         ))}
       </ol>
-      <div className="journey-diagram">
-        <ArchitectureDiagram id="journey" lit={steps[step].lit} />
+      <div className="journey-diagram field overflow-hidden rounded-2xl max-md:sticky max-md:top-21 max-md:z-2 max-md:order-first max-md:shadow-lift sm:rounded-field [@media(max-height:520px)]:static">
+        <Architecture3D id="journey" lit={steps[step].lit} />
       </div>
     </div>
   );
