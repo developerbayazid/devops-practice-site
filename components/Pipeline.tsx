@@ -1,6 +1,11 @@
 "use client";
 
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState } from "react";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const stages = [
   {
@@ -38,6 +43,21 @@ export default function Pipeline() {
   const [running, setRunning] = useState(false);
   const [copied, setCopied] = useState(false);
   const timers = useRef<number[]>([]);
+  const root = useRef<HTMLDivElement>(null);
+  const runRef = useRef<() => void>(() => {});
+
+  // Run the pipeline once by itself when it scrolls into view.
+  useGSAP(
+    () => {
+      ScrollTrigger.create({
+        trigger: root.current,
+        start: "top 70%",
+        once: true,
+        onEnter: () => runRef.current(),
+      });
+    },
+    { scope: root },
+  );
 
   useEffect(() => {
     return () => timers.current.forEach((t) => window.clearTimeout(t));
@@ -67,6 +87,8 @@ export default function Pipeline() {
     });
   }
 
+  runRef.current = run;
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(stages[current].command);
@@ -81,7 +103,7 @@ export default function Pipeline() {
   const done = reached === stages.length - 1 && !running;
 
   return (
-    <div className="pipeline">
+    <div className="pipeline" ref={root}>
       <div className="pipeline-head">
         <span className={`pipeline-state${done ? " ok" : ""}`}>
           {running ? "Running…" : done ? "Deployed" : "Idle"}
@@ -94,6 +116,14 @@ export default function Pipeline() {
         >
           {done ? "Run again" : "Run pipeline"}
         </button>
+      </div>
+
+      <div className="pipeline-track" aria-hidden="true">
+        <span
+          style={{
+            transform: `scaleX(${Math.max(0, reached) / (stages.length - 1)})`,
+          }}
+        />
       </div>
 
       <ol className="stages">

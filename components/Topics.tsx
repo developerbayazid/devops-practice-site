@@ -1,12 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { groups, topics, type Group } from "@/lib/topics";
+import TopicIcon from "./TopicIcon";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export default function Topics() {
   const [active, setActive] = useState<"All" | Group>("All");
   const [open, setOpen] = useState<string | null>(null);
+
+  // Card heights change with the filter, so scroll positions below need a refresh.
+  useEffect(() => {
+    const id = window.setTimeout(() => ScrollTrigger.refresh(), 450);
+    return () => window.clearTimeout(id);
+  }, [active, open]);
 
   const shown =
     active === "All" ? topics : topics.filter((t) => t.group === active);
@@ -55,11 +63,12 @@ export default function Topics() {
                 onClick={() => setOpen(isOpen ? null : t.name)}
               >
                 <span className="card-top">
-                  <span className="card-tag">{t.group}</span>
+                  <TopicIcon group={t.group} />
                   <span className="card-plus" aria-hidden="true">
                     +
                   </span>
                 </span>
+                <span className="card-tag">{t.group}</span>
                 <h3>{t.name}</h3>
                 <p>{t.text}</p>
               </button>

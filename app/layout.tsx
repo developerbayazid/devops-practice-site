@@ -7,8 +7,9 @@ export const metadata: Metadata = {
     "A small static landing page used for DevOps and AWS deployment practice.",
 };
 
-// Sets the saved (or system) theme before the page paints, so there is no flash.
-const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(!t){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}})();`;
+// Sets the saved theme before the page paints, so there is no flash.
+// White (light) is the default; dark only if the visitor chose it before.
+const themeScript = `(function(){var t="light";try{if(localStorage.getItem("theme")==="dark")t="dark"}catch(e){}document.documentElement.dataset.theme=t})();`;
 
 export default function RootLayout({
   children,

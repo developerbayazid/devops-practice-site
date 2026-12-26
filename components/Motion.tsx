@@ -60,19 +60,47 @@ export default function Motion() {
         },
       );
 
-      // The 3D scene drifts up a little and fades as the hero scrolls away.
-      gsap.to(".hero-scene-wrap", {
-        yPercent: -12,
-        opacity: 0.25,
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".hero",
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
+      // A thin rule under each section heading draws itself in.
+      gsap.utils.toArray<HTMLElement>(".rule").forEach((el) => {
+        gsap.fromTo(
+          el,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: 1.1,
+            ease: "power3.inOut",
+            scrollTrigger: { trigger: el, start: "top 90%", once: true },
+          },
+        );
       });
     });
+
+    // Buttons lean a little toward the cursor.
+    mm.add(
+      "(prefers-reduced-motion: no-preference) and (pointer: fine)",
+      () => {
+        const cleanups: (() => void)[] = [];
+        gsap.utils.toArray<HTMLElement>(".magnetic").forEach((el) => {
+          const x = gsap.quickTo(el, "x", { duration: 0.4, ease: "power3" });
+          const y = gsap.quickTo(el, "y", { duration: 0.4, ease: "power3" });
+          const move = (e: PointerEvent) => {
+            const r = el.getBoundingClientRect();
+            x((e.clientX - (r.left + r.width / 2)) * 0.25);
+            y((e.clientY - (r.top + r.height / 2)) * 0.35);
+          };
+          const leave = () => {
+            gsap.to(el, { x: 0, y: 0, duration: 0.7, ease: "elastic.out(1, 0.4)" });
+          };
+          el.addEventListener("pointermove", move);
+          el.addEventListener("pointerleave", leave);
+          cleanups.push(() => {
+            el.removeEventListener("pointermove", move);
+            el.removeEventListener("pointerleave", leave);
+          });
+        });
+        return () => cleanups.forEach((c) => c());
+      },
+    );
 
     return () => mm.revert();
   });

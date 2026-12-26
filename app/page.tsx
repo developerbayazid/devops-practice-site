@@ -1,11 +1,14 @@
 import BuildAge from "@/components/BuildAge";
 import DeployWays from "@/components/DeployWays";
-import HeroSceneLazy from "@/components/HeroSceneLazy";
+import ArchitectureDiagram from "@/components/ArchitectureDiagram";
+import BackToTop from "@/components/BackToTop";
+import Journey from "@/components/Journey";
 import Logo from "@/components/Logo";
 import Motion from "@/components/Motion";
 import Pipeline from "@/components/Pipeline";
 import Roadmap from "@/components/Roadmap";
 import ThemeToggle from "@/components/ThemeToggle";
+import Ticker from "@/components/Ticker";
 import Topics from "@/components/Topics";
 import { groups, topics } from "@/lib/topics";
 
@@ -28,6 +31,23 @@ const steps = [
   { title: "Build", text: "Install and run the build." },
   { title: "Serve", text: "Put it behind Nginx, PM2 or Docker." },
   { title: "Repeat", text: "Change the version, deploy again." },
+];
+
+const resources = [
+  {
+    kind: "Written guides",
+    title: "DevOps & AWS Docs",
+    text: "Free step-by-step guides for AWS and DevOps, from first server to pipelines.",
+    href: "https://developerbayazid.github.io/devops-aws/",
+    label: "developerbayazid.github.io/devops-aws",
+  },
+  {
+    kind: "Interactive",
+    title: "Interactive Handbook",
+    text: "Lessons and labs with animated diagrams, a cheat sheet and a learning path.",
+    href: "https://devops-aws-handbooks.vercel.app/",
+    label: "devops-aws-handbooks.vercel.app",
+  },
 ];
 
 const faqs = [
@@ -68,9 +88,10 @@ export default function Home() {
         <div className="wrap nav-inner">
           <Logo />
           <nav className="links" aria-label="Sections">
+            <a href="#journey">How it works</a>
             <a href="#pipeline">Pipeline</a>
             <a href="#topics">Topics</a>
-            <a href="#roadmap">Roadmap</a>
+            <a href="#learn">Learn</a>
             <a href="#deploy">Deploy</a>
             <a href="#faq">FAQ</a>
           </nav>
@@ -80,49 +101,63 @@ export default function Home() {
 
       <main id="top">
         <section className="hero">
-          <div className="hero-scene-wrap">
-            <HeroSceneLazy />
-          </div>
-          <div className="wrap hero-inner">
-            <span className="badge reveal">
-              <span className="pulse" aria-hidden="true" />
-              Live · {version}
-            </span>
-            <h1 className="reveal d1">
-              Ship it, break it,
-              <br />
-              <span className="soft">ship it again.</span>
-            </h1>
-            <p className="lead reveal d2">
-              A small, clean landing page that exists only to be deployed. Use
-              it to practise servers, networking, pipelines and containers on
-              real infrastructure.
-            </p>
-            <div className="actions reveal d3">
-              <a className="btn primary" href="#topics">
-                Explore the topics
-              </a>
-              <a className="btn ghost" href="#pipeline">
-                Run the pipeline
-              </a>
+          <div className="wrap hero-grid">
+            <div className="hero-copy">
+              <p className="eyebrow reveal">
+                <span className="eyebrow-dot" aria-hidden="true" />
+                Cloud deployment practice · {version}
+              </p>
+              <h1 className="reveal d1">
+                Built to be deployed.
+                <br />
+                <span className="h1-second">Again and again.</span>
+              </h1>
+              <p className="lead reveal d2">
+                This site exists for one job: to be deployed to the cloud, over
+                and over, while practising DevOps. EC2, Nginx, Docker, load
+                balancers, S3, pipelines. Break it, fix it, ship it again.
+              </p>
+              <div className="actions reveal d3">
+                <a className="btn primary magnetic" href="#journey">
+                  See how a request travels
+                </a>
+                <a className="btn ghost magnetic" href="#topics">
+                  Explore the topics
+                </a>
+              </div>
+              <dl className="stats reveal d3">
+                {stats.map((s) => (
+                  <div key={s.label}>
+                    <dt>{s.label}</dt>
+                    <dd className="count" data-to={s.to}>
+                      {s.to}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-            <dl className="stats reveal d3">
-              {stats.map((s) => (
-                <div key={s.label}>
-                  <dt>{s.label}</dt>
-                  <dd className="count" data-to={s.to}>
-                    {s.to}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <div className="hero-art reveal d2">
+              <ArchitectureDiagram id="hero" animate />
+              <p className="art-caption">
+                <span className="legend req" aria-hidden="true" /> request
+                <span className="legend res" aria-hidden="true" /> response
+              </p>
+            </div>
           </div>
         </section>
 
+        <Ticker />
+
         <section id="purpose" className="section wrap">
           <div className="section-head gsap-in">
-            <p className="kicker">What this site is for</p>
-            <h2>One site, many deployments.</h2>
+            <p className="kicker">01 · Why this site exists</p>
+            <h2>A real website to deploy to the cloud, for practice.</h2>
+            <p className="section-lead">
+              It was built for one purpose: to be deployed again and again on
+              cloud servers while learning DevOps. No backend, no database, so
+              every practice run is about the deployment itself.
+            </p>
+            <span className="rule" aria-hidden="true" />
           </div>
           <ol className="steps">
             {steps.map((s, i) => (
@@ -135,13 +170,27 @@ export default function Home() {
           </ol>
         </section>
 
+        <section id="journey" className="section wrap">
+          <div className="section-head gsap-in">
+            <p className="kicker">02 · How a request travels</p>
+            <h2>From your browser to EC2 and back.</h2>
+            <p className="section-lead">
+              Scroll, or pick a step, to follow one request through the cloud
+              setup you will practise.
+            </p>
+            <span className="rule" aria-hidden="true" />
+          </div>
+          <Journey />
+        </section>
+
         <section id="pipeline" className="section wrap">
           <div className="section-head gsap-in">
-            <p className="kicker">Try it</p>
+            <p className="kicker">03 · Deploy pipeline</p>
             <h2>A deploy pipeline, one stage at a time.</h2>
             <p className="section-lead">
-              Run it, or click a stage to see the command behind it.
+              It runs once as it comes into view. Run it again, or click a stage to see its command.
             </p>
+            <span className="rule" aria-hidden="true" />
           </div>
           <div className="gsap-in">
             <Pipeline />
@@ -150,35 +199,72 @@ export default function Home() {
 
         <section id="topics" className="section wrap">
           <div className="section-head gsap-in">
-            <p className="kicker">Practice topics</p>
+            <p className="kicker">04 · Practice topics</p>
             <h2>The DevOps ground this site covers.</h2>
             <p className="section-lead">
               Filter by area, then open a card for a practice idea.
             </p>
+            <span className="rule" aria-hidden="true" />
           </div>
           <Topics />
         </section>
 
+        <section id="learn" className="section wrap">
+          <div className="section-head gsap-in">
+            <p className="kicker">05 · Learn and practice</p>
+            <h2>Guides to practise with.</h2>
+            <p className="section-lead">
+              Free resources for anyone who wants to practise DevOps and AWS
+              alongside this site.
+            </p>
+            <span className="rule" aria-hidden="true" />
+          </div>
+          <div className="learn">
+            {resources.map((r) => (
+              <a
+                key={r.href}
+                className="learn-card gsap-in"
+                href={r.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span className="learn-kind">{r.kind}</span>
+                <span className="learn-title">{r.title}</span>
+                <span className="learn-text">{r.text}</span>
+                <span className="learn-url">
+                  {r.label}
+                  <span className="learn-arrow" aria-hidden="true">
+                    ↗
+                  </span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+
         <section id="roadmap" className="section wrap">
           <div className="section-head gsap-in">
-            <p className="kicker">Learning roadmap</p>
+            <p className="kicker">06 · Learning roadmap</p>
             <h2>A path from first server to running it well.</h2>
+            <span className="rule" aria-hidden="true" />
           </div>
           <Roadmap />
         </section>
 
         <section id="deploy" className="section wrap">
           <div className="section-head gsap-in">
-            <p className="kicker">How this site gets deployed</p>
+            <p className="kicker">07 · How this site gets deployed</p>
             <h2>Four ways to put it online.</h2>
+            <span className="rule" aria-hidden="true" />
           </div>
           <DeployWays />
         </section>
 
         <section id="faq" className="section wrap">
           <div className="section-head gsap-in">
-            <p className="kicker">FAQ</p>
+            <p className="kicker">08 · FAQ</p>
             <h2>Questions you might have.</h2>
+            <span className="rule" aria-hidden="true" />
           </div>
           <div className="faq">
             {faqs.map((f) => (
@@ -197,8 +283,9 @@ export default function Home() {
 
         <section id="build" className="section wrap">
           <div className="section-head gsap-in">
-            <p className="kicker">Deploy info</p>
+            <p className="kicker">09 · Deploy info</p>
             <h2>Is your new deploy the one being served?</h2>
+            <span className="rule" aria-hidden="true" />
           </div>
           <div className="info gsap-in">
             <div>
@@ -237,9 +324,28 @@ export default function Home() {
               Bayazid Hasan
             </a>
           </span>
-          <span>DevOps Practice Site · {version} · no tracking</span>
+          <span className="footer-links">
+            <a
+              className="footer-link"
+              href="https://developerbayazid.github.io/devops-aws/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Docs
+            </a>
+            <a
+              className="footer-link"
+              href="https://devops-aws-handbooks.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Interactive Handbook
+            </a>
+          </span>
+          <span>Built for cloud deployment practice · {version}</span>
         </div>
       </footer>
+      <BackToTop />
     </>
   );
 }
