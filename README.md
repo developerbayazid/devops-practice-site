@@ -257,15 +257,6 @@ only from your own IP (or not at all with Session Manager).
 
 ## Other ways to deploy
 
-### Docker
-
-```bash
-docker build -t devops-practice-site --build-arg NEXT_PUBLIC_APP_VERSION=v2 .
-docker run -d --name practice -p 80:3000 devops-practice-site
-```
-
-The image builds with Node 26 and runs the app with `next start` on port 3000.
-
 ### Vercel
 
 Import the repo in Vercel (framework: Next.js). Set `NEXT_PUBLIC_APP_VERSION`
@@ -282,5 +273,4 @@ components/        interactive parts (topic filter, pipeline, roadmap,
                    deploy tabs, theme toggle, GSAP motion, architecture diagram)
 lib/topics.ts      the topic list, easy to edit
 next.config.ts     Next.js settings
-Dockerfile         Node build + Next.js server image
 ```
