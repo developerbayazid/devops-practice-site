@@ -1,7 +1,7 @@
 # DevOps Practice Site
 
-A small static landing page built with Next.js. It has no backend, no database
-and no tracking. It exists to be deployed again and again while practising
+A static landing page built with Next.js, GSAP and Three.js. It has no
+backend, no database and no tracking. It exists to be deployed again and again while practising
 DevOps and AWS (EC2, Nginx, PM2, VPC, CI/CD, Docker and more).
 
 The page shows a **version** and **build time**, so you can tell when a new
@@ -144,12 +144,30 @@ NEXT_PUBLIC_APP_VERSION=v2 npm run build
 
 Reload the page. If the version and build time changed, the new deploy is live.
 
+### Option C: Docker
+
+```bash
+docker build -t devops-practice-site --build-arg NEXT_PUBLIC_APP_VERSION=v2 .
+docker run -d --name practice -p 80:80 devops-practice-site
+```
+
+The image builds with Node 26 and serves `out/` with Nginx.
+
+### Option D: Vercel
+
+Import the repo in Vercel (framework: Next.js). Set `NEXT_PUBLIC_APP_VERSION`
+under Project Settings → Environment Variables. Every push to `main` deploys.
+
 ## Project layout
 
 ```
 app/
-  layout.tsx     page shell and metadata
-  page.tsx       the landing page
-  globals.css    all styles (no UI library)
-next.config.ts   static export settings
+  layout.tsx       page shell, metadata, theme script
+  page.tsx         the landing page and its sections
+  globals.css      all styles, light and dark theme
+components/        interactive parts (topic filter, pipeline, roadmap,
+                   deploy tabs, theme toggle, GSAP motion, Three.js scene)
+lib/topics.ts      the topic list, easy to edit
+next.config.ts     static export settings
+Dockerfile         Node build + Nginx image
 ```
