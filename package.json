@@ -9,8 +9,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "serve": "npx --yes serve@14 out"
+    "start": "next start"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

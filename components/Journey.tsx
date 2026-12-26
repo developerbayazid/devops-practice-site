@@ -12,8 +12,8 @@ const steps: { title: string; text: string; lit: NodeId[] }[] = [
   { title: "You open the site", text: "Your browser asks for the page by its domain name.", lit: ["user"] },
   { title: "DNS finds the address", text: "Route 53 (or any DNS) turns the domain into the load balancer's address.", lit: ["user", "dns"] },
   { title: "The load balancer picks a server", text: "It sits in the public subnet and sends each request to a healthy EC2 server.", lit: ["dns", "lb", "vpc"] },
-  { title: "Nginx answers on EC2", text: "The servers live in a private subnet. Nginx serves the built files or passes the request on.", lit: ["lb", "ec2a", "nginx", "vpc"] },
-  { title: "The app runs in Docker", text: "With the Docker option, the site runs in a container behind Nginx.", lit: ["ec2a", "nginx", "app"] },
+  { title: "Nginx answers on EC2", text: "The servers live in a private subnet. Nginx passes the request to the Next.js app on port 3000.", lit: ["lb", "ec2a", "nginx", "vpc"] },
+  { title: "The app runs in Docker", text: "PM2 keeps the app running, or with the Docker option it runs in a container.", lit: ["ec2a", "nginx", "app"] },
   { title: "Static files come from S3", text: "Images and other files can live in an S3 bucket, often behind CloudFront.", lit: ["dns", "s3"] },
   { title: "The page comes back", text: "The response travels back to you. Check the version on this page to see which deploy answered.", lit: ["user", "dns", "lb", "ec2a"] },
 ];

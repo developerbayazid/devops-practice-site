@@ -4,24 +4,24 @@ import { useState } from "react";
 
 const ways = [
   {
-    id: "nginx",
-    name: "EC2 + Nginx",
-    text: "Build once and let Nginx serve the static files. The lightest way to run it.",
+    id: "pm2",
+    name: "EC2 + PM2",
+    text: "Build the app and let PM2 run it on port 3000. PM2 restarts it if it crashes and after a reboot.",
     commands: [
       "npm ci && npm run build",
-      "sudo cp -r out/* /var/www/devops-practice-site/",
-      "sudo nginx -t && sudo systemctl reload nginx",
+      "sudo npm install -g pm2",
+      "pm2 start npm --name devops-practice-site -- start",
+      "pm2 save && pm2 startup",
     ],
   },
   {
-    id: "pm2",
-    name: "EC2 + PM2",
-    text: "Run it as a Node server under PM2, with Nginx in front as a reverse proxy.",
+    id: "nginx",
+    name: "Nginx in front",
+    text: "Nginx listens on ports 80 and 443 and passes requests to the app on localhost:3000.",
     commands: [
-      '# first remove output: "export" from next.config.ts',
-      "npm ci && npm run build",
-      "pm2 start npm --name devops-practice-site -- start",
-      "pm2 save && pm2 startup",
+      "# location / { proxy_pass http://localhost:3000; }",
+      "sudo nginx -t && sudo systemctl reload nginx",
+      "sudo certbot --nginx -d your-domain.com",
     ],
   },
   {
@@ -30,7 +30,7 @@ const ways = [
     text: "Build an image from the Dockerfile in this repo and run it anywhere.",
     commands: [
       "docker build -t devops-practice-site --build-arg NEXT_PUBLIC_APP_VERSION=v2 .",
-      "docker run -d --name practice -p 80:80 devops-practice-site",
+      "docker run -d --name practice -p 80:3000 devops-practice-site",
     ],
   },
   {

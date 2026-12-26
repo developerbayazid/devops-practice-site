@@ -15,7 +15,7 @@ const stages = [
   },
   {
     name: "Build",
-    text: "Install packages and build the static site into out/.",
+    text: "Install packages and build the app.",
     command: "npm ci && npm run build",
   },
   {
@@ -25,8 +25,8 @@ const stages = [
   },
   {
     name: "Deploy",
-    text: "Copy the new files to the folder Nginx serves.",
-    command: "sudo cp -r out/* /var/www/devops-practice-site/",
+    text: "Restart the app so PM2 serves the new build.",
+    command: "pm2 restart devops-practice-site",
   },
   {
     name: "Live",

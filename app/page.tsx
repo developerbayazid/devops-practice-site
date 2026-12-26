@@ -53,15 +53,15 @@ const resources = [
 const faqs = [
   {
     q: "Why does this site have no backend?",
-    a: "So that nothing gets in the way of the practice. It is plain HTML, CSS and JavaScript after the build, which any server, container or CDN can host.",
+    a: "So that nothing gets in the way of the practice. There is no database or API to set up, so every run is about the deployment itself.",
   },
   {
     q: "How do I know my new deploy is live?",
     a: "Set NEXT_PUBLIC_APP_VERSION before you build, for example v2. If the version and build time on this page change, the new deploy is the one being served.",
   },
   {
-    q: "Static files or a Node server?",
-    a: "By default it builds static files into out/ for Nginx, S3 or Docker. To practise PM2, remove output: \"export\" from next.config.ts and run it with next start.",
+    q: "How does it run on a server?",
+    a: "It is a normal Next.js app. Build it, then npm start serves it on port 3000. On EC2, PM2 keeps it running and Nginx sits in front on ports 80 and 443.",
   },
   {
     q: "Which Node version do I need?",

@@ -1,7 +1,7 @@
 # DevOps Practice Site
 
-A static landing page built with Next.js and GSAP. It has no
-backend, no database and no tracking. It exists to be deployed again and again while practising
+A landing page built with Next.js and GSAP. It has no database, no API and
+no tracking. It exists to be deployed again and again while practising
 DevOps and AWS (EC2, Nginx, PM2, VPC, CI/CD, Docker and more).
 
 The page shows a **version** and **build time**, so you can tell when a new
@@ -22,14 +22,14 @@ npm run dev        # http://localhost:3000
 ## Build
 
 ```bash
-npm run build      # writes the static site to out/
-npm run serve      # optional: preview out/ on http://localhost:3000
+npm run build      # builds the app into .next/
+npm start          # serves it on http://localhost:3000
 ```
 
 Set the version shown on the page before a build:
 
 ```bash
-NEXT_PUBLIC_APP_VERSION=v2 NEXT_PUBLIC_DEPLOY_TARGET=ec2-nginx npm run build
+NEXT_PUBLIC_APP_VERSION=v2 NEXT_PUBLIC_DEPLOY_TARGET=ec2-pm2 npm run build
 ```
 
 Or copy `.env.example` to `.env.production` and edit it.
@@ -92,35 +92,59 @@ ssh -T git@github.com
 ### 3. Clone and build
 
 ```bash
+cd ~
 git clone git@github.com:developerbayazid/devops-practice-site.git
 cd devops-practice-site
 npm ci
 NEXT_PUBLIC_APP_VERSION=v1 npm run build
 ```
 
-Later updates are just `git pull` inside the folder (see "Deploy a new
-version" below). Never share the private key (`~/.ssh/github_deploy`); only the
+Clone it into your home folder as your normal user, not with `sudo`. Later
+updates are a `git pull` inside the folder (see "Update after git pull" below). Never share the private key (`~/.ssh/github_deploy`); only the
 `.pub` file goes to GitHub. To cut the server off, delete the deploy key on
 GitHub.
 
-### Option A: static files behind Nginx (default)
+### 4. Run it with PM2
+
+PM2 keeps the app running on port 3000, restarts it if it crashes, and starts
+it again after a reboot.
 
 ```bash
-sudo mkdir -p /var/www/devops-practice-site
-sudo cp -r out/* /var/www/devops-practice-site/
+sudo npm install -g pm2
+cd ~/devops-practice-site
+pm2 start npm --name devops-practice-site -- start
+pm2 status                       # should show "online"
+curl -I http://localhost:3000    # should answer 200
+
+pm2 save
+pm2 startup                      # run the command it prints, then pm2 save again
 ```
+
+Useful later: `pm2 logs devops-practice-site`, `pm2 restart devops-practice-site`.
+
+(If you installed Node with nvm, install PM2 without `sudo`: `npm install -g pm2`.)
+
+### 5. Put Nginx in front
+
+Nginx listens on port 80 (and 443 after HTTPS) and passes every request to the
+app on `localhost:3000`. Port 3000 is never opened to the internet.
 
 `/etc/nginx/sites-available/devops-practice-site`:
 
 ```nginx
 server {
     listen 80;
-    server_name _;            # or your domain
-    root /var/www/devops-practice-site;
-    index index.html;
+    server_name _;            # later: your-domain.com www.your-domain.com
 
     location / {
-        try_files $uri $uri/ $uri.html =404;
+        proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
     }
 }
 ```
@@ -131,56 +155,16 @@ sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-Open `http://<EC2 public IP>`.
+Open `http://<EC2 public IP>`. You should see the site.
 
-### Option B: Node server with PM2 + Nginx reverse proxy
-
-1. In `next.config.ts`, remove the line `output: "export",` and build again:
-
-   ```bash
-   npm run build
-   ```
-
-2. Run it with PM2:
-
-   ```bash
-   sudo npm install -g pm2
-   pm2 start npm --name devops-practice-site -- start   # listens on port 3000
-   pm2 save
-   pm2 startup        # run the command it prints, so it starts after reboot
-   ```
-
-3. Nginx config:
-
-   ```nginx
-   server {
-       listen 80;
-       server_name _;
-
-       location / {
-           proxy_pass http://127.0.0.1:3000;
-           proxy_http_version 1.1;
-           proxy_set_header Host $host;
-           proxy_set_header X-Real-IP $remote_addr;
-           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-           proxy_set_header X-Forwarded-Proto $scheme;
-       }
-   }
-   ```
-
-   ```bash
-   sudo nginx -t && sudo systemctl reload nginx
-   ```
-
-### Deploy a new version
+### Update after git pull
 
 ```bash
-cd devops-practice-site
+cd ~/devops-practice-site
 git pull
 npm ci
 NEXT_PUBLIC_APP_VERSION=v2 npm run build
-# Option A: sudo cp -r out/* /var/www/devops-practice-site/
-# Option B: pm2 restart devops-practice-site
+pm2 restart devops-practice-site
 ```
 
 Reload the page. If the version and build time changed, the new deploy is live.
@@ -253,7 +237,7 @@ sudo ufw default allow outgoing  # ...but let the server reach out
 
 sudo ufw allow OpenSSH           # port 22 (skip if you use only Session Manager)
 sudo ufw allow 'Nginx Full'      # ports 80 and 443
-# Option B with PM2: keep port 3000 closed; Nginx reaches it on localhost.
+# Don't open port 3000: Nginx reaches the app on localhost.
 
 sudo ufw enable
 sudo ufw status verbose
@@ -271,16 +255,18 @@ sudo ufw disable                 # turn the firewall off
 Matching security group rules: **80** and **443** from `0.0.0.0/0`, and **22**
 only from your own IP (or not at all with Session Manager).
 
-### Option C: Docker
+## Other ways to deploy
+
+### Docker
 
 ```bash
 docker build -t devops-practice-site --build-arg NEXT_PUBLIC_APP_VERSION=v2 .
-docker run -d --name practice -p 80:80 devops-practice-site
+docker run -d --name practice -p 80:3000 devops-practice-site
 ```
 
-The image builds with Node 26 and serves `out/` with Nginx.
+The image builds with Node 26 and runs the app with `next start` on port 3000.
 
-### Option D: Vercel
+### Vercel
 
 Import the repo in Vercel (framework: Next.js). Set `NEXT_PUBLIC_APP_VERSION`
 under Project Settings → Environment Variables. Every push to `main` deploys.
@@ -295,6 +281,6 @@ app/
 components/        interactive parts (topic filter, pipeline, roadmap,
                    deploy tabs, theme toggle, GSAP motion, architecture diagram)
 lib/topics.ts      the topic list, easy to edit
-next.config.ts     static export settings
-Dockerfile         Node build + Nginx image
+next.config.ts     Next.js settings
+Dockerfile         Node build + Next.js server image
 ```

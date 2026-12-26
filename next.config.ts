@@ -1,13 +1,9 @@
 import type { NextConfig } from "next";
 
-// Static export: `npm run build` writes plain HTML/CSS/JS to the `out/` folder,
-// which Nginx (or any web server) can serve directly.
-// To run it as a Node app with `npm start` / PM2 instead, remove the
-// `output` line below and build again.
+// A normal Next.js app: `npm run build`, then `npm start` serves it on
+// port 3000. On EC2, PM2 keeps it running and Nginx sits in front.
 const nextConfig: NextConfig = {
-  output: "export",
-  images: { unoptimized: true },
-  trailingSlash: true,
+  poweredByHeader: false,
 };
 
 export default nextConfig;
