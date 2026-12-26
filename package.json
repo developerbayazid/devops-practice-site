@@ -4,7 +4,7 @@
   "private": true,
   "description": "A small static Next.js landing page to deploy again and again while practising DevOps and AWS.",
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=26"
   },
   "scripts": {
     "dev": "next dev",
@@ -18,9 +18,9 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@types/node": "^22",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "typescript": "^5.9.3"
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2"
   }
 }

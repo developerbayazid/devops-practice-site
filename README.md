@@ -9,7 +9,7 @@ deploy is live.
 
 ## Requirements
 
-- Node.js 20.9 or newer (Node 22 LTS recommended, see `.nvmrc`)
+- Node.js 26 (the newest release, and also the current LTS, see `.nvmrc`)
 - npm
 
 ## Run locally
@@ -43,10 +43,13 @@ Security group: allow port 22 (or use Session Manager) and port 80 (and 443 for 
 ```bash
 sudo apt update
 sudo apt install -y git nginx
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+curl -fsSL https://deb.nodesource.com/setup_26.x | sudo -E bash -
 sudo apt install -y nodejs
 node -v
 ```
+
+If that script isn't available yet, use nvm instead:
+`curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/master/install.sh | bash`, then `nvm install 26`.
 
 ### 2. Get the code and build
 
