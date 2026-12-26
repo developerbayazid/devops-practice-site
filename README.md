@@ -1,6 +1,6 @@
 # DevOps Practice Site
 
-A static landing page built with Next.js, GSAP and Three.js. It has no
+A static landing page built with Next.js and GSAP. It has no
 backend, no database and no tracking. It exists to be deployed again and again while practising
 DevOps and AWS (EC2, Nginx, PM2, VPC, CI/CD, Docker and more).
 
@@ -293,7 +293,7 @@ app/
   page.tsx         the landing page and its sections
   globals.css      all styles, light and dark theme
 components/        interactive parts (topic filter, pipeline, roadmap,
-                   deploy tabs, theme toggle, GSAP motion, Three.js scene)
+                   deploy tabs, theme toggle, GSAP motion, architecture diagram)
 lib/topics.ts      the topic list, easy to edit
 next.config.ts     static export settings
 Dockerfile         Node build + Nginx image
