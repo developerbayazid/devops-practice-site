@@ -120,7 +120,6 @@ export default function Home() {
               <div className="actions reveal d3">
                 <a className="btn primary magnetic" href="#journey">
                   See how a request travels
-                  <span className="arrow" aria-hidden="true">→</span>
                 </a>
                 <a className="btn ghost magnetic" href="#topics">
                   Browse the topics
@@ -138,7 +137,7 @@ export default function Home() {
               </dl>
             </div>
             <div className="hero-art reveal d2">
-              <ArchitectureDiagram id="hero" animate interactive />
+              <ArchitectureDiagram id="hero" animate />
               <p className="art-caption">
                 <span className="legend req" aria-hidden="true" /> request
                 <span className="legend res" aria-hidden="true" /> response
