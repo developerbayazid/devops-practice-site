@@ -185,20 +185,91 @@ NEXT_PUBLIC_APP_VERSION=v2 npm run build
 
 Reload the page. If the version and build time changed, the new deploy is live.
 
-### Optional: HTTPS with a domain
+### HTTPS (SSL) with Certbot
 
-When you have a domain, point an A record (for example in Route 53) at the
-instance's public IP, set `server_name your-domain.com;` in the Nginx config,
-then:
+You need a domain for this. Certbot gets a free Let's Encrypt certificate and
+sets up HTTPS in Nginx for you.
+
+1. **Give the instance a fixed IP.** In EC2, allocate an **Elastic IP** and
+   associate it with the instance, so the address doesn't change on restart.
+2. **Point the domain at it.** Add an **A record** for `your-domain.com` (and
+   `www` if you want it) with the Elastic IP, in Route 53 or wherever your DNS
+   is. Check with `dig +short your-domain.com`.
+3. **Open the ports.** The instance's security group must allow **80** and
+   **443** from anywhere (and the UFW rules below, if you turn UFW on).
+4. **Set the domain in Nginx.** In `/etc/nginx/sites-available/devops-practice-site`
+   change `server_name _;` to:
+
+   ```nginx
+   server_name your-domain.com www.your-domain.com;
+   ```
+
+   ```bash
+   sudo nginx -t && sudo systemctl reload nginx
+   ```
+
+5. **Install Certbot** (the way the Certbot project recommends, with snap):
+
+   ```bash
+   sudo snap install --classic certbot
+   sudo ln -sf /snap/bin/certbot /usr/bin/certbot
+   ```
+
+   (Or with apt: `sudo apt install -y certbot python3-certbot-nginx`.)
+
+6. **Get the certificate and turn on HTTPS:**
+
+   ```bash
+   sudo certbot --nginx -d your-domain.com -d www.your-domain.com
+   ```
+
+   Enter your email, accept the terms, and Certbot edits the Nginx config,
+   adding HTTPS and a redirect from HTTP to HTTPS.
+
+7. **Check auto-renewal.** Certificates last 90 days and renew on their own:
+
+   ```bash
+   sudo certbot renew --dry-run
+   systemctl list-timers | grep -i certbot
+   ```
+
+Open `https://your-domain.com` to see the lock icon.
+
+### Firewall with UFW
+
+The **AWS security group** is the outer firewall, in front of the instance.
+**UFW** is a second firewall on the server itself. Use both: open only what
+you need in each.
+
+> **Careful:** if you connect with SSH, allow SSH **before** you enable UFW,
+> or you will lock yourself out. If you only use **Session Manager**, you
+> don't need SSH open at all (Session Manager doesn't use port 22).
 
 ```bash
-sudo apt install -y certbot python3-certbot-nginx
-sudo certbot --nginx -d your-domain.com
-sudo certbot renew --dry-run   # checks that auto-renewal works
+sudo ufw status                  # usually "inactive" on a new server
+
+sudo ufw default deny incoming   # block everything coming in...
+sudo ufw default allow outgoing  # ...but let the server reach out
+
+sudo ufw allow OpenSSH           # port 22 (skip if you use only Session Manager)
+sudo ufw allow 'Nginx Full'      # ports 80 and 443
+# Option B with PM2: keep port 3000 closed; Nginx reaches it on localhost.
+
+sudo ufw enable
+sudo ufw status verbose
 ```
 
-Certbot gets a free certificate, adds HTTPS to Nginx and can redirect HTTP to
-HTTPS. It renews on its own.
+Changing rules later:
+
+```bash
+sudo ufw status numbered         # list rules with numbers
+sudo ufw delete 3                # delete rule number 3
+sudo ufw delete allow 'Nginx HTTP'   # or delete by name
+sudo ufw disable                 # turn the firewall off
+```
+
+Matching security group rules: **80** and **443** from `0.0.0.0/0`, and **22**
+only from your own IP (or not at all with Session Manager).
 
 ### Option C: Docker
 
