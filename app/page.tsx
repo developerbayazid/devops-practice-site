@@ -226,8 +226,18 @@ export default function Home() {
 
       <footer className="footer">
         <div className="wrap footer-inner">
-          <span>DevOps Practice Site · {version}</span>
-          <span>Static Next.js · GSAP · Three.js · no tracking</span>
+          <span>
+            Built by{" "}
+            <a
+              className="footer-link"
+              href="https://bayazid.xyz"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Bayazid Hasan
+            </a>
+          </span>
+          <span>DevOps Practice Site · {version} · no tracking</span>
         </div>
       </footer>
     </>

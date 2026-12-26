@@ -1032,6 +1032,21 @@ h3 {
   font-size: 14px;
 }
 
+.footer-link {
+  color: var(--text);
+  font-weight: 500;
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-size: 0 1.5px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.3s var(--ease), color 0.2s var(--ease);
+}
+
+.footer-link:hover {
+  color: var(--accent);
+  background-size: 100% 1.5px;
+}
+
 /* Page-load motion for the hero (CSS, so it shows before scripts load) */
 .reveal {
   animation: fade-up 0.9s var(--ease) both;
