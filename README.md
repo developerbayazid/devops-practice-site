@@ -34,9 +34,11 @@ NEXT_PUBLIC_APP_VERSION=v2 NEXT_PUBLIC_DEPLOY_TARGET=ec2-nginx npm run build
 
 Or copy `.env.example` to `.env.production` and edit it.
 
-## Deploy on Ubuntu EC2
+## Deploy on an Ubuntu EC2 instance
 
-Security group: allow port 22 (or use Session Manager) and port 80 (and 443 for HTTPS).
+These steps start **after** your EC2 instance is running and you can connect
+to it (SSH or Session Manager). Its security group should allow port 80, and
+443 if you'll add HTTPS.
 
 ### 1. Install Node, Git and Nginx
 
@@ -51,9 +53,43 @@ node -v
 If that script isn't available yet, use nvm instead:
 `curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/master/install.sh | bash`, then `nvm install 26`.
 
-### 2. Get the code and build
+### 2. Give the server access to this private repo (deploy key)
 
-The repo is private, so use a GitHub deploy key or a personal access token.
+The repo is private, so the server needs its own SSH key. A **deploy key**
+works for this one repo only and can be read-only, which is safer than using
+your personal key or a token.
+
+On the EC2 instance:
+
+```bash
+# 1. Make a key just for this repo (no passphrase, so pulls work unattended)
+ssh-keygen -t ed25519 -C "ec2-deploy-key" -f ~/.ssh/github_deploy -N ""
+
+# 2. Print the public key and copy all of it
+cat ~/.ssh/github_deploy.pub
+```
+
+On GitHub: open this repo → **Settings** → **Deploy keys** → **Add deploy key**.
+Give it a title (for example `ec2-practice`), paste the public key, leave
+**Allow write access** off, and save.
+
+Back on the EC2 instance, tell SSH to use that key for GitHub:
+
+```bash
+cat >> ~/.ssh/config <<'CONF'
+Host github.com
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/github_deploy
+  IdentitiesOnly yes
+CONF
+chmod 600 ~/.ssh/config
+
+# Test it. Type "yes" the first time. It should say you've authenticated.
+ssh -T git@github.com
+```
+
+### 3. Clone and build
 
 ```bash
 git clone git@github.com:developerbayazid/devops-practice-site.git
@@ -61,6 +97,11 @@ cd devops-practice-site
 npm ci
 NEXT_PUBLIC_APP_VERSION=v1 npm run build
 ```
+
+Later updates are just `git pull` inside the folder (see "Deploy a new
+version" below). Never share the private key (`~/.ssh/github_deploy`); only the
+`.pub` file goes to GitHub. To cut the server off, delete the deploy key on
+GitHub.
 
 ### Option A: static files behind Nginx (default)
 
@@ -143,6 +184,21 @@ NEXT_PUBLIC_APP_VERSION=v2 npm run build
 ```
 
 Reload the page. If the version and build time changed, the new deploy is live.
+
+### Optional: HTTPS with a domain
+
+When you have a domain, point an A record (for example in Route 53) at the
+instance's public IP, set `server_name your-domain.com;` in the Nginx config,
+then:
+
+```bash
+sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d your-domain.com
+sudo certbot renew --dry-run   # checks that auto-renewal works
+```
+
+Certbot gets a free certificate, adds HTTPS to Nginx and can redirect HTTP to
+HTTPS. It renews on its own.
 
 ### Option C: Docker
 
