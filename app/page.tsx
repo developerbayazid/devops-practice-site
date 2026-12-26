@@ -105,7 +105,7 @@ export default function Home() {
             <div className="hero-copy">
               <p className="eyebrow reveal">
                 <span className="eyebrow-dot" aria-hidden="true" />
-                DevOps practice site · {version}
+                DevOps Practice Site v2
               </p>
               <h1 className="reveal d1">
                 One small site.
