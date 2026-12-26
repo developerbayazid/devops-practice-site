@@ -105,24 +105,25 @@ export default function Home() {
             <div className="hero-copy">
               <p className="eyebrow reveal">
                 <span className="eyebrow-dot" aria-hidden="true" />
-                Cloud deployment practice · {version}
+                DevOps practice site · {version}
               </p>
               <h1 className="reveal d1">
-                Built to be deployed.
+                One small site.
                 <br />
-                <span className="h1-second">Again and again.</span>
+                <span className="h1-second">Deployed again and again.</span>
               </h1>
               <p className="lead reveal d2">
-                This site exists for one job: to be deployed to the cloud, over
-                and over, while practising DevOps. EC2, Nginx, Docker, load
-                balancers, S3, pipelines. Break it, fix it, ship it again.
+                This page is what you deploy while you learn DevOps. Put it on
+                EC2 behind Nginx, run it with PM2 or in Docker, add a load
+                balancer. Then change the version and ship it again.
               </p>
               <div className="actions reveal d3">
                 <a className="btn primary magnetic" href="#journey">
                   See how a request travels
+                  <span className="arrow" aria-hidden="true">→</span>
                 </a>
                 <a className="btn ghost magnetic" href="#topics">
-                  Explore the topics
+                  Browse the topics
                 </a>
               </div>
               <dl className="stats reveal d3">
@@ -137,7 +138,7 @@ export default function Home() {
               </dl>
             </div>
             <div className="hero-art reveal d2">
-              <ArchitectureDiagram id="hero" animate />
+              <ArchitectureDiagram id="hero" animate interactive />
               <p className="art-caption">
                 <span className="legend req" aria-hidden="true" /> request
                 <span className="legend res" aria-hidden="true" /> response

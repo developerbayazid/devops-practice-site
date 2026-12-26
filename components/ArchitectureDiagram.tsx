@@ -3,7 +3,7 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
-import { useRef } from "react";
+import { useEffect, useRef, useState, type FocusEvent } from "react";
 
 gsap.registerPlugin(useGSAP, MotionPathPlugin);
 
@@ -26,13 +26,65 @@ export type NodeId =
 
 type Props = {
   animate?: boolean;
+  interactive?: boolean;
   lit?: NodeId[];
   id: string;
 };
 
-export default function ArchitectureDiagram({ animate = false, lit = [], id }: Props) {
+// What each part does, shown when you hover or focus it.
+const info: Partial<Record<NodeId, [string, string]>> = {
+  user: ["You", "Your browser sends a request for the page."],
+  dns: ["Internet and DNS", "Route 53 turns the domain name into the load balancer's address."],
+  lb: ["Load balancer", "Sits in the public subnet and sends each request to a healthy server."],
+  ec2a: ["EC2 server A", "Nginx serves the site. With the Docker option the app runs in a container."],
+  ec2b: ["EC2 server B", "A second server, so one can fail or be updated while the site stays up."],
+  s3: ["S3", "Stores static files such as images, often served through CloudFront."],
+};
+
+// The path a request takes to reach each part.
+const pathTo: Partial<Record<NodeId, NodeId[]>> = {
+  user: ["user"],
+  dns: ["user", "dns"],
+  lb: ["user", "dns", "lb", "vpc"],
+  ec2a: ["user", "dns", "lb", "ec2a", "nginx", "app", "vpc"],
+  ec2b: ["user", "dns", "lb", "ec2b", "vpc"],
+  s3: ["user", "dns", "s3"],
+};
+
+export default function ArchitectureDiagram({
+  animate = false,
+  interactive = false,
+  lit = [],
+  id,
+}: Props) {
   const root = useRef<SVGSVGElement>(null);
-  const on = (n: NodeId) => (lit.includes(n) ? " lit" : "");
+  const loop = useRef<gsap.core.Timeline | null>(null);
+  const [hover, setHover] = useState<NodeId | null>(null);
+  const shown = hover ? (pathTo[hover] ?? [hover]) : lit;
+  const on = (n: NodeId) => (shown.includes(n) ? " lit" : "");
+
+  // Pause the request loop while someone is looking at one part.
+  useEffect(() => {
+    if (!loop.current) return;
+    if (hover) loop.current.pause();
+    else loop.current.play();
+  }, [hover]);
+
+  const bind = (n: NodeId) =>
+    interactive
+      ? {
+          tabIndex: 0,
+          role: "button",
+          "aria-label": info[n]?.join(": "),
+          onMouseEnter: () => setHover(n),
+          onMouseLeave: () => setHover(null),
+          onFocus: () => setHover(n),
+          onBlur: (e: FocusEvent) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node)) setHover(null);
+          },
+          onClick: () => setHover((h) => (h === n ? null : n)),
+        }
+      : {};
 
   useGSAP(
     () => {
@@ -56,6 +108,7 @@ export default function ArchitectureDiagram({ animate = false, lit = [], id }: P
         ] as const;
 
         const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.4 });
+        loop.current = tl;
         const D = 1.6;
         routes.forEach((r) => {
           const start = tl.duration();
@@ -92,16 +145,23 @@ export default function ArchitectureDiagram({ animate = false, lit = [], id }: P
           tl.add(flash(".h-user"), start + D + 0.5 + D * 0.8);
           tl.set(res, { opacity: 0 }, start + D + 0.6 + D * 0.8);
         });
+        return () => {
+          loop.current = null;
+        };
       });
       return () => mm.revert();
     },
     { scope: root, dependencies: [animate] },
   );
 
-  return (
+  const current = hover ? info[hover] : null;
+
+  const svg = (
     <svg
       ref={root}
-      className={`arch${animate ? " arch-live" : ""}`}
+      className={`arch${animate ? " arch-live" : ""}${interactive ? " arch-hover" : ""}${
+        shown.length ? " has-focus" : ""
+      }`}
       viewBox="0 0 700 430"
       role="img"
       aria-labelledby={`${id}-title`}
@@ -136,7 +196,7 @@ export default function ArchitectureDiagram({ animate = false, lit = [], id }: P
       </g>
 
       {/* You */}
-      <g className={`node${on("user")}`} transform="translate(56 200)">
+      <g className={`node${on("user")}`} {...bind("user")} transform="translate(56 200)">
         <rect className="halo h-user" x="-34" y="-34" width="68" height="74" rx="12" />
         <rect className="shape" x="-24" y="-18" width="48" height="30" rx="4" />
         <path className="stroke" d="M-30 18 H30" />
@@ -145,7 +205,7 @@ export default function ArchitectureDiagram({ animate = false, lit = [], id }: P
       </g>
 
       {/* Internet + DNS */}
-      <g className={`node${on("dns")}`} transform="translate(162 200)">
+      <g className={`node${on("dns")}`} {...bind("dns")} transform="translate(162 200)">
         <rect className="halo h-dns" x="-40" y="-32" width="80" height="74" rx="12" />
         <path
           className="shape"
@@ -156,7 +216,7 @@ export default function ArchitectureDiagram({ animate = false, lit = [], id }: P
       </g>
 
       {/* Load balancer */}
-      <g className={`node${on("lb")}`} transform="translate(334 200)">
+      <g className={`node${on("lb")}`} {...bind("lb")} transform="translate(334 200)">
         <rect className="halo h-lb" x="-38" y="-36" width="76" height="86" rx="12" />
         <circle className="shape" r="26" />
         <path className="accent-stroke" d="M-14 0 H0 M0 0 L12 -10 M0 0 L12 10 M0 0 H14" />
@@ -165,7 +225,7 @@ export default function ArchitectureDiagram({ animate = false, lit = [], id }: P
       </g>
 
       {/* EC2 A */}
-      <g className={`node${on("ec2a")}`} transform="translate(496 92)">
+      <g className={`node${on("ec2a")}`} {...bind("ec2a")} transform="translate(496 92)">
         <rect className="halo h-ec2a" x="-6" y="-6" width="168" height="72" rx="12" />
         <rect className="shape" width="156" height="60" rx="8" />
         <text x="10" y="17" className="tag">EC2 · A</text>
@@ -183,7 +243,7 @@ export default function ArchitectureDiagram({ animate = false, lit = [], id }: P
       </g>
 
       {/* EC2 B */}
-      <g className={`node${on("ec2b")}`} transform="translate(496 256)">
+      <g className={`node${on("ec2b")}`} {...bind("ec2b")} transform="translate(496 256)">
         <rect className="halo h-ec2b" x="-6" y="-6" width="168" height="72" rx="12" />
         <rect className="shape" width="156" height="60" rx="8" />
         <text x="10" y="17" className="tag">EC2 · B</text>
@@ -201,7 +261,7 @@ export default function ArchitectureDiagram({ animate = false, lit = [], id }: P
       </g>
 
       {/* S3 */}
-      <g className={`node${on("s3")}`} transform="translate(160 352)">
+      <g className={`node${on("s3")}`} {...bind("s3")} transform="translate(160 352)">
         <rect className="halo h-s3" x="-40" y="-36" width="80" height="80" rx="12" />
         <path className="shape" d="M-22 -16 L-16 22 H16 L22 -16 Z" />
         <ellipse className="shape" cx="0" cy="-16" rx="22" ry="7" />
@@ -213,5 +273,23 @@ export default function ArchitectureDiagram({ animate = false, lit = [], id }: P
       <circle className="packet-req" r="6" cx="0" cy="0" opacity="0" />
       <circle className="packet-res" r="6" cx="0" cy="0" opacity="0" />
     </svg>
+  );
+
+  if (!interactive) return svg;
+
+  return (
+    <>
+      {svg}
+      <p className={`art-info${current ? " active" : ""}`} aria-live="polite">
+        {current ? (
+          <>
+            <strong>{current[0]}</strong>
+            {current[1]}
+          </>
+        ) : (
+          "Hover or tap a part of the diagram to see what it does."
+        )}
+      </p>
+    </>
   );
 }

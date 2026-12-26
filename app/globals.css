@@ -1,25 +1,27 @@
 :root {
   --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f6f7f9;
-  --text: #0e1116;
-  --muted: #5b6472;
-  --faint: #9aa3ae;
-  --line: #e6e8ec;
-  --line-strong: #cdd2d9;
-  --accent: #e8590c;
-  --accent-soft: #fff1e8;
-  --accent-2: #1f4e79;
-  --accent-2-soft: #eaf1f8;
-  --btn-bg: #0e1116;
+  --surface-2: #f8fafc;
+  --text: #0f172a;
+  --muted: #475569;
+  --faint: #64748b;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-soft: #f0fdfa;
+  --accent-ring: #99f6e4;
+  --accent-2: #334155;
+  --accent-2-soft: #f1f5f9;
+  --btn-bg: #0f766e;
   --btn-text: #ffffff;
-  --btn-hover: #262b33;
+  --btn-hover: #115e59;
   --nav-bg: rgba(255, 255, 255, 0.9);
-  --terminal: #0e1116;
-  --terminal-text: #e6ebf2;
-  --shadow: 0 1px 2px rgba(14, 17, 22, 0.04), 0 8px 20px rgba(14, 17, 22, 0.06);
+  --terminal: #0f172a;
+  --terminal-text: #e2e8f0;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 16px rgba(15, 23, 42, 0.06);
   --radius: 12px;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -27,24 +29,26 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0d1013;
-  --surface: #14181d;
-  --surface-2: #1a1f25;
-  --text: #e9edf2;
-  --muted: #98a2b0;
-  --faint: #5e6773;
-  --line: #252b33;
-  --line-strong: #38404b;
-  --accent: #ff7a33;
-  --accent-soft: rgba(255, 122, 51, 0.14);
-  --accent-2: #6ea8dc;
-  --accent-2-soft: rgba(110, 168, 220, 0.14);
-  --btn-bg: #e9edf2;
-  --btn-text: #0d1013;
-  --btn-hover: #cfd5dd;
-  --nav-bg: rgba(13, 16, 19, 0.85);
-  --terminal: #080a0c;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.35);
+  --bg: #0b0f14;
+  --surface: #111820;
+  --surface-2: #16202a;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --faint: #7d8b9c;
+  --line: #1f2a36;
+  --line-strong: #2f3d4c;
+  --accent: #2dd4bf;
+  --accent-hover: #5eead4;
+  --accent-soft: rgba(45, 212, 191, 0.1);
+  --accent-ring: rgba(45, 212, 191, 0.45);
+  --accent-2: #94a3b8;
+  --accent-2-soft: rgba(148, 163, 184, 0.12);
+  --btn-bg: #2dd4bf;
+  --btn-text: #042f2e;
+  --btn-hover: #5eead4;
+  --nav-bg: rgba(11, 15, 20, 0.88);
+  --terminal: #070a0e;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 16px rgba(0, 0, 0, 0.35);
   color-scheme: dark;
 }
 
@@ -81,6 +85,11 @@ button {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 8px;
+}
+
+::selection {
+  background: var(--accent-ring);
+  color: var(--text);
 }
 
 .wrap {
@@ -135,9 +144,9 @@ button {
 .logo-mark {
   width: 18px;
   height: 18px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--accent);
-  box-shadow: 5px 5px 0 -1px var(--accent-2);
+  box-shadow: 4px 4px 0 -1px var(--line-strong);
   transition: transform 0.4s var(--ease);
 }
 
@@ -239,7 +248,8 @@ h1 {
 }
 
 .h1-second {
-  color: var(--accent);
+  color: var(--muted);
+  font-weight: 600;
 }
 
 .lead {
@@ -266,7 +276,22 @@ h1 {
   border: 1px solid transparent;
   cursor: pointer;
   transition: background 0.25s var(--ease), border-color 0.25s var(--ease),
-    opacity 0.25s var(--ease), color 0.25s var(--ease);
+    opacity 0.25s var(--ease), color 0.25s var(--ease),
+    transform 0.2s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn .arrow {
+  display: inline-block;
+  margin-left: 8px;
+  transition: transform 0.35s var(--ease);
+}
+
+.btn:hover .arrow {
+  transform: translateX(3px);
 }
 
 .btn:disabled {
@@ -287,6 +312,7 @@ h1 {
 
 .primary:hover:not(:disabled) {
   background: var(--btn-hover);
+  box-shadow: 0 6px 18px -8px var(--accent);
 }
 
 .ghost {
@@ -295,7 +321,8 @@ h1 {
 }
 
 .ghost:hover {
-  border-color: var(--text);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .stats {
@@ -327,6 +354,28 @@ h1 {
 
 .hero-art {
   position: relative;
+}
+
+.art-info {
+  min-height: 52px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+  transition: border-color 0.3s var(--ease);
+}
+
+.art-info strong {
+  color: var(--text);
+  font-weight: 600;
+  margin-right: 6px;
+}
+
+.art-info.active {
+  border-color: var(--accent);
 }
 
 .art-caption {
@@ -490,6 +539,28 @@ h1 {
   stroke: var(--accent-2);
 }
 
+.arch .node,
+.arch .vpc {
+  transition: opacity 0.35s var(--ease);
+}
+
+.arch.has-focus .node:not(.lit) {
+  opacity: 0.35;
+}
+
+.arch.has-focus .wire:not(.lit) {
+  opacity: 0.35;
+}
+
+.arch-hover .node {
+  cursor: pointer;
+  outline: none;
+}
+
+.arch-hover .node:focus-visible > .halo {
+  opacity: 1;
+}
+
 .arch .packet-req {
   fill: var(--accent);
 }
@@ -535,7 +606,7 @@ h1 {
 
 .ticker li::before {
   content: "/";
-  color: var(--accent);
+  color: var(--line-strong);
   margin-right: 10px;
 }
 
@@ -626,7 +697,7 @@ h3 {
 }
 
 .step:hover {
-  border-color: var(--text);
+  border-color: var(--accent);
 }
 
 .step-num {
@@ -790,18 +861,22 @@ h3 {
   color: var(--muted);
   cursor: pointer;
   transition: color 0.2s var(--ease), border-color 0.2s var(--ease),
-    background 0.2s var(--ease);
+    background 0.2s var(--ease), transform 0.15s var(--ease);
 }
 
 .tab:hover {
-  color: var(--text);
-  border-color: var(--line-strong);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.tab:active {
+  transform: scale(0.97);
 }
 
 .tab[aria-pressed="true"],
 .tab[aria-selected="true"] {
-  background: var(--btn-bg);
-  border-color: var(--btn-bg);
+  background: var(--accent);
+  border-color: var(--accent);
   color: var(--btn-text);
 }
 
@@ -833,7 +908,13 @@ h3 {
 
 .card:hover,
 .card.is-open {
-  border-color: var(--text);
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+
+.card:has(.card-button:active) {
+  transform: translateY(0) scale(0.99);
 }
 
 .card-button {
@@ -1286,11 +1367,18 @@ h3 {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
-  transition: border-color 0.3s var(--ease), background 0.3s var(--ease);
+  transition: border-color 0.3s var(--ease), background 0.3s var(--ease),
+    box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
 }
 
 .learn-card:hover {
-  border-color: var(--text);
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+
+.learn-card:active {
+  transform: scale(0.99);
 }
 
 .learn-kind {

@@ -14,7 +14,7 @@ export default function Motion() {
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       // Sections and cards fade up as they come into view, in small groups.
-      gsap.set(".gsap-in", { autoAlpha: 0, y: 28 });
+      gsap.set(".gsap-in", { autoAlpha: 0, y: 20 });
       ScrollTrigger.batch(".gsap-in", {
         start: "top 88%",
         once: true,
@@ -22,9 +22,9 @@ export default function Motion() {
           gsap.to(batch, {
             autoAlpha: 1,
             y: 0,
-            duration: 0.8,
-            ease: "power3.out",
-            stagger: 0.08,
+            duration: 1,
+            ease: "expo.out",
+            stagger: 0.07,
             overwrite: true,
           }),
       });
@@ -85,8 +85,8 @@ export default function Motion() {
           const y = gsap.quickTo(el, "y", { duration: 0.4, ease: "power3" });
           const move = (e: PointerEvent) => {
             const r = el.getBoundingClientRect();
-            x((e.clientX - (r.left + r.width / 2)) * 0.25);
-            y((e.clientY - (r.top + r.height / 2)) * 0.35);
+            x((e.clientX - (r.left + r.width / 2)) * 0.15);
+            y((e.clientY - (r.top + r.height / 2)) * 0.2);
           };
           const leave = () => {
             gsap.to(el, { x: 0, y: 0, duration: 0.7, ease: "elastic.out(1, 0.4)" });
