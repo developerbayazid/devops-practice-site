@@ -73,13 +73,20 @@ const faqs = [
   },
 ];
 
-// What to check on the server after every deploy, in order.
-const checks = [
-  { title: "The app is running", text: "PM2 lists the app as online.", command: "pm2 status" },
-  { title: "It answers locally", text: "The app replies on port 3000 inside the server.", command: "curl -I http://localhost:3000" },
-  { title: "Nginx config is valid", text: "Test the config before you trust a reload.", command: "sudo nginx -t" },
-  { title: "It answers from outside", text: "The site loads through Nginx on port 80 or 443.", command: "curl -I http://YOUR_SERVER_IP" },
-  { title: "The new version is live", text: "The version and build time at the top of this page changed.", command: "pm2 logs devops-practice-site --lines 20" },
+// What to check after every EC2 deploy (PM2 + Nginx), in order.
+const checks: { title: string; text: string; command?: string }[] = [
+  { title: "The app is running", text: "On the server: PM2 lists the app as online.", command: "pm2 status" },
+  { title: "It answers locally", text: "On the server: the app replies on port 3000.", command: "curl -I http://localhost:3000" },
+  { title: "Nginx config is valid", text: "On the server: test the config before you trust a reload.", command: "sudo nginx -t" },
+  {
+    title: "It answers from outside",
+    text: "From your own computer, not the server, so the network and firewall are tested too. Before HTTPS is set up, use http://YOUR_SERVER_IP instead.",
+    command: "curl -I https://your-domain.com",
+  },
+  {
+    title: "The new version is live",
+    text: "Reload this page in your browser and check that the version and build time at the top changed.",
+  },
 ];
 
 function SectionHead({
@@ -287,8 +294,8 @@ export default function Home() {
 
         <section id="checklist" className="wrap pt-section">
           <SectionHead
-            title="After every deploy, check these."
-            lead="Five quick checks on the server that tell you the new deploy is really live."
+            title="After every EC2 deploy, check these."
+            lead="Five quick checks for the EC2 setup with PM2 and Nginx. Docker and Vercel deploys need different checks."
           />
           <ol className="grid gap-4 md:grid-cols-2">
             {checks.map((c, i) => (
@@ -302,9 +309,11 @@ export default function Home() {
                 <div className="min-w-0">
                   <h3>{c.title}</h3>
                   <p className="mt-1 text-muted">{c.text}</p>
-                  <code className="mt-3 block overflow-x-auto rounded-xl bg-terminal px-4 py-2.5 font-mono text-small whitespace-nowrap text-terminal-text">
-                    $ {c.command}
-                  </code>
+                  {c.command && (
+                    <code className="mt-3 block overflow-x-auto rounded-xl bg-terminal px-4 py-2.5 font-mono text-small whitespace-nowrap text-terminal-text">
+                      $ {c.command}
+                    </code>
+                  )}
                 </div>
               </li>
             ))}
