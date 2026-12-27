@@ -73,6 +73,15 @@ const faqs = [
   },
 ];
 
+// What to check on the server after every deploy, in order.
+const checks = [
+  { title: "The app is running", text: "PM2 lists the app as online.", command: "pm2 status" },
+  { title: "It answers locally", text: "The app replies on port 3000 inside the server.", command: "curl -I http://localhost:3000" },
+  { title: "Nginx config is valid", text: "Test the config before you trust a reload.", command: "sudo nginx -t" },
+  { title: "It answers from outside", text: "The site loads through Nginx on port 80 or 443.", command: "curl -I http://YOUR_SERVER_IP" },
+  { title: "The new version is live", text: "The version and build time at the top of this page changed.", command: "pm2 logs devops-practice-site --lines 20" },
+];
+
 function SectionHead({
   title,
   lead,
@@ -274,6 +283,32 @@ export default function Home() {
         <section id="deploy" className="wrap pt-section">
           <SectionHead title="Four ways to put it online." />
           <DeployWays />
+        </section>
+
+        <section id="checklist" className="wrap pt-section">
+          <SectionHead
+            title="After every deploy, check these."
+            lead="Five quick checks on the server that tell you the new deploy is really live."
+          />
+          <ol className="grid gap-4 md:grid-cols-2">
+            {checks.map((c, i) => (
+              <li
+                key={c.title}
+                className="flex gap-4 rounded-2xl border border-line-strong bg-surface p-5"
+              >
+                <span className="font-display text-lead leading-none font-[750] text-accent">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <div className="min-w-0">
+                  <h3>{c.title}</h3>
+                  <p className="mt-1 text-muted">{c.text}</p>
+                  <code className="mt-3 block overflow-x-auto rounded-xl bg-terminal px-4 py-2.5 font-mono text-small whitespace-nowrap text-terminal-text">
+                    $ {c.command}
+                  </code>
+                </div>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <section id="faq" className="wrap grid items-start gap-x-10 pt-section md:grid-cols-[0.7fr_1.3fr]">
